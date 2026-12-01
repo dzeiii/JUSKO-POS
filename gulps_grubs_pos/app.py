@@ -502,14 +502,10 @@ elif mode == 'Admin' and page == 'Product Management':
 
                     next_code_number = max(existing_numbers) + 1 if existing_numbers else 1001
 
-                    while True:
-                        generated_code = f"{prefix}-{next_code_number}"
-                        with db.connection() as conn:
-                            conn.row_factory = sqlite3.Row
-                            collision_check = conn.execute("SELECT 1 FROM products WHERE UPPER(code) = UPPER(?)", (generated_code,)).fetchone()
-                        if not collision_check:
-                            break
+                    generated_code = f"{prefix}-{next_code_number}"
+                    while product_tree.search(generated_code) is not None:
                         next_code_number += 1
+                        generated_code = f"{prefix}-{next_code_number}"
 
                     db.add_product(
                         code=generated_code,
@@ -725,10 +721,11 @@ elif mode == 'Admin' and page == 'Product Management':
                 with f_search:
                     search_q = st.text_input(
                         'Search',
-                        placeholder='Search by code or product name...',
+                        placeholder='Search by exact product code (e.g., GLP-1001)...',
                         key='cat_search_input',
                         label_visibility='collapsed'
-                    ).strip().lower()
+                    ).strip()
+
 
                 categories = sorted(list({
                     p['category'].partition(" | Custom:")[0].strip()
@@ -750,13 +747,17 @@ elif mode == 'Admin' and page == 'Product Management':
                         label_visibility='collapsed'
                     )
 
-                # Filter & Sort Logic
+                # O(log n) AVL Tree Binary Search
+                if search_q:
+                    matched_prod = product_tree.search(search_q)
+                    candidate_products = [matched_prod] if matched_prod else []
+                else:
+                    candidate_products = all_products
+
                 filtered = []
-                for p in all_products:
+                for p in candidate_products:
                     clean_cat = p['category'].partition(" | Custom:")[0].strip() if p.get('category') else ""
                     if selected_cat != 'All Categories' and clean_cat != selected_cat:
-                        continue
-                    if search_q and (search_q not in p['name'].lower() and search_q not in p['code'].lower()):
                         continue
 
                     # Format multi-size prices cleanly without truncation
@@ -1127,23 +1128,36 @@ elif mode == 'Cashier' and page == 'New Sale':
             with search_m:
                 pos_search = st.text_input(
                     "Search",
-                    placeholder="Search name or code...",
+                    placeholder="Enter product code (e.g., GLP-1001)...",
                     key="pos_search_input",
                     label_visibility="collapsed"
-                ).strip().lower()
+                ).strip()
 
-            visible_products = []
-            for p in all_products:
-                code_upper = str(p.get('code', '')).upper()
-                if cat_filter == "Foods" and not code_upper.startswith("GRB-"):
-                    continue
-                if cat_filter == "Drinks" and not code_upper.startswith("GLP-"):
-                    continue
-                if cat_filter == "Combos" and not code_upper.startswith("CMB-"):
-                    continue
-                if pos_search and (pos_search not in p['name'].lower() and pos_search not in code_upper.lower()):
-                    continue
-                visible_products.append(p)
+            # O(log n) AVL Tree Binary Search
+            if pos_search:
+                matched_prod = product_tree.search(pos_search)
+                if matched_prod:
+                    code_upper = str(matched_prod.get('code', '')).upper()
+                    if (
+                        cat_filter == "All"
+                        or (cat_filter == "Foods" and code_upper.startswith("GRB-"))
+                        or (cat_filter == "Drinks" and code_upper.startswith("GLP-"))
+                        or (cat_filter == "Combos" and code_upper.startswith("CMB-"))
+                    ):
+                        visible_products = [dict(matched_prod)]
+                    else:
+                        visible_products = []
+                else:
+                    visible_products = []
+            else:
+                visible_products = [
+                    p for p in all_products
+                    if cat_filter == "All"
+                    or (cat_filter == "Foods" and str(p.get('code', '')).upper().startswith("GRB-"))
+                    or (cat_filter == "Drinks" and str(p.get('code', '')).upper().startswith("GLP-"))
+                    or (cat_filter == "Combos" and str(p.get('code', '')).upper().startswith("CMB-"))
+                ]
+)
 
             # Fixed-height internal scroll container (height=365) so page NEVER scrolls
             with st.container(height=365, border=False):
@@ -1792,10 +1806,11 @@ elif mode == 'Inventory Manager' and page == 'Dashboard':
                 with f_search:
                     inv_q = st.text_input(
                         "Search stock",
-                        placeholder="Search code or name...",
+                        placeholder="Search exact product code...",
                         key="inv_dash_search",
                         label_visibility="collapsed"
-                    ).strip().lower()
+                    ).strip()
+
                 with f_status:
                     status_filter = st.selectbox(
                         "Status",
@@ -1804,10 +1819,17 @@ elif mode == 'Inventory Manager' and page == 'Dashboard':
                         label_visibility="collapsed"
                     )
 
-                sorted_prods = sorted(all_products, key=lambda x: (int(x.get('stock', 0)), x.get('name', '').lower()))
+                                sorted_prods = sorted(all_products, key=lambda x: (int(x.get('stock', 0)), x.get('name', '').lower()))
+
+                # O(log n) AVL Tree Binary Search
+                if inv_q:
+                    matched_prod = product_tree.search(inv_q)
+                    candidate_prods = [dict(matched_prod)] if matched_prod else []
+                else:
+                    candidate_prods = sorted_prods
 
                 table_rows = []
-                for p in sorted_prods:
+                for p in candidate_prods:
                     stk = int(p.get('stock', 0))
                     low_t = int(p.get('low_stock_threshold', 5))
                     high_t = int(p.get('high_stock_threshold', 50))
@@ -1828,8 +1850,6 @@ elif mode == 'Inventory Manager' and page == 'Dashboard':
                     if status_filter == "Overstocked" and status_lbl != "Overstocked":
                         continue
                     if status_filter == "Healthy" and status_lbl != "Healthy":
-                        continue
-                    if inv_q and (inv_q not in p['name'].lower() and inv_q not in p['code'].lower()):
                         continue
 
                     table_rows.append({
