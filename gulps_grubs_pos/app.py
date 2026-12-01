@@ -1818,7 +1818,7 @@ elif mode == 'Inventory Manager' and page == 'Dashboard':
                         label_visibility="collapsed"
                     )
 
-                                sorted_prods = sorted(all_products, key=lambda x: (int(x.get('stock', 0)), x.get('name', '').lower()))
+                sorted_prods = sorted(all_products, key=lambda x: (int(x.get('stock', 0)), x.get('name', '').lower()))
 
                 # O(log n) AVL Tree Binary Search
                 if inv_q:
