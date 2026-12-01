@@ -14,7 +14,7 @@ class CartNode:
     quantity: int
     size_oz: Optional[int] = None
     customizations: str = ''
-    category: str = '' # 🟢 Added to store product grouping text safely
+    category: str = '' 
     next: Optional['CartNode'] = None
 
 
@@ -43,7 +43,6 @@ class LinkedListCart:
                 return
             current = current.next
 
-        # 🟢 FIX: Map dictionary payload fields correctly to match dataclass fields exactly!
         new_node = CartNode(
             product_id=int(product_payload['id']),
             code=str(product_payload['code']),
@@ -87,7 +86,6 @@ class LinkedListCart:
         item_list = []
         current = self.head
         while current:
-            # 🟢 FIX: Read explicit parameters straight from node variables securely
             node_data = {
                 'id': current.product_id,
                 'product_id': current.product_id,
@@ -115,8 +113,6 @@ class LinkedListCart:
         count, node = 0, self.head
         while node: count += 1; node = node.next
         return count
-
-
 
 @dataclass
 class AVLNode:
@@ -212,7 +208,6 @@ class AVLTree:
             return n.height
         check(self.root, None, None); return True
 
-
 @dataclass
 class HeapEntry:
     priority: int
@@ -246,7 +241,6 @@ class MinHeap:
             self._data[i], self._data[smallest] = self._data[smallest], self._data[i]; i = smallest
         return result
     def ordered_entries(self):
-        # Return sorted snapshot without changing the live heap.
         clone = MinHeap()
         for entry in self._data: clone.push(entry)
         out = []
