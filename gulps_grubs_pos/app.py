@@ -1157,7 +1157,6 @@ elif mode == 'Cashier' and page == 'New Sale':
                     or (cat_filter == "Drinks" and str(p.get('code', '')).upper().startswith("GLP-"))
                     or (cat_filter == "Combos" and str(p.get('code', '')).upper().startswith("CMB-"))
                 ]
-)
 
             # Fixed-height internal scroll container (height=365) so page NEVER scrolls
             with st.container(height=365, border=False):
