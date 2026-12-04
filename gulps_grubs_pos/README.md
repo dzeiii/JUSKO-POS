@@ -1,6 +1,6 @@
 # 🥤 Gulps & Grubs | Point of Sale (POS) & Inventory System
 
-**Live Web Application:** [https://streamlit.app](https://streamlit.app)
+**Live Web Application:** https://gulpsandgrubsatgarage.streamlit.app/
 
 **Gulps & Grubs POS** is a lightweight, browser-based Point of Sale, Order Priority Queue, and Inventory Management system built with **Python**, **Streamlit**, and **SQLite**. It streamlines counter checkouts, custom drink modifications, kitchen/pickup order prioritization, and real-time stock tracking using classic data structures.
 
@@ -31,7 +31,7 @@
 
 ### Option 1: Access Online (Recommended — No Installation Required)
 Open the deployed web application directly in any browser:
-👉 **[https://streamlit.app](https://streamlit.app)**
+👉 **https://gulpsandgrubsatgarage.streamlit.app/**
 
 ---
 
