@@ -1,7 +1,6 @@
-// Use think link to access our app
-https://gulpsandgrubsatgarage.streamlit.app/
-
 # 🥤 Gulps & Grubs | Point of Sale (POS) & Inventory System
+
+**Live Web Application:** [https://streamlit.app](https://streamlit.app)
 
 **Gulps & Grubs POS** is a lightweight, browser-based Point of Sale, Order Priority Queue, and Inventory Management system built with **Python**, **Streamlit**, and **SQLite**. It streamlines counter checkouts, custom drink modifications, kitchen/pickup order prioritization, and real-time stock tracking using classic data structures.
 
@@ -28,27 +27,35 @@ https://gulpsandgrubsatgarage.streamlit.app/
 
 ---
 
-## Installation & How to Run Locally
+## Accessing & Running the Application
 
-### 1. Prerequisites
-* **Python 3.10+** installed on your system.
+### Option 1: Access Online (Recommended — No Installation Required)
+Open the deployed web application directly in any browser:
+👉 **[https://streamlit.app](https://streamlit.app)**
 
-### 2. Install Dependencies
+---
+
+### Option 2: Run Locally from Source Code
+
+#### 1. Prerequisites
+* **Python 3.10+** installed on your system (ensure **Add Python to PATH** is enabled on Windows).
+
+#### 2. Install Dependencies
 Open a terminal in the project folder (`gulps_grubs_pos/`) and install the required packages:
+```bash
+pip install -r requirements.txt
+```
+*(Or install packages directly:)*
 ```bash
 pip install streamlit pandas
 ```
-*(Or using a requirements file / Windows Python module flag:)*
-```bash
-python -m pip install -r requirements.txt
-```
 
-### 3. Run the Application
+#### 3. Run the Application
 Launch the Streamlit web app:
 ```bash
 streamlit run app.py
 ```
-*(Note: On Windows / VS Code PowerShell, if `streamlit` is not recognized in PATH, run `python -m streamlit run app.py` instead.)*
+*(If `streamlit` is not recognized in Windows PowerShell, run `python -m streamlit run app.py` or `py -m streamlit run app.py` instead.)*
 
 Once started, open the local URL shown in your terminal (usually `http://localhost:8501`) in your web browser.
 
