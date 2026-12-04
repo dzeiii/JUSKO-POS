@@ -539,7 +539,7 @@ elif mode == 'Admin' and page == 'Product Management':
                     safe_error(e)
 
     # EDIT / DELETE TAB (2-Column Bento Layout + Collapsible Danger Zone)
-    elif pm_tab == "Edit/Delete":
+    elif pm_tab == "Edit / Delete":
         all_products = db.list_products(active_only=False)
         if not all_products:
             st.info("No active products available to edit.")
