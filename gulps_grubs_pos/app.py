@@ -223,10 +223,17 @@ if mode == 'Admin' and page == 'Dashboard':
                     st.success('No products at or above high-stock threshold.')
 
 elif mode == 'Admin' and page == 'Product Management':
-    # Sleek smaller heading + Tabs with wider padding
     st.markdown('### Product Catalog Management')
-    tab1, tab2, tab3 = st.tabs(['   Add product   ', '   Edit / Delete   ','   View Catalog   '
-    ])
+    pm_tab = st.segmented_control(
+        "Section",
+        options=["Add product", "Edit / Delete", "View Catalog"],
+        default="Add product",
+        selection_mode="single",
+        key="admin_pm_active_tab",
+        label_visibility="collapsed"
+    )
+    if not pm_tab:
+        pm_tab = "Add product"
 
     with tab1:
         # Put Product Classification label & radio pills inline on a single compact row
