@@ -235,7 +235,7 @@ elif mode == 'Admin' and page == 'Product Management':
     if not pm_tab:
         pm_tab = "Add product"
 
-    with tab1:
+    if pm_tab == "Add product":
         # Put Product Classification label & radio pills inline on a single compact row
         cls_lbl, cls_radio = st.columns([0.85, 3.5], vertical_alignment='center', gap='small')
         with cls_lbl:
@@ -539,7 +539,7 @@ elif mode == 'Admin' and page == 'Product Management':
                     safe_error(e)
 
     # EDIT / DELETE TAB (2-Column Bento Layout + Collapsible Danger Zone)
-    with tab2:
+    elif pm_tab2 == "Edit/Delete":
         all_products = db.list_products(active_only=False)
         if not all_products:
             st.info("No active products available to edit.")
@@ -717,7 +717,7 @@ elif mode == 'Admin' and page == 'Product Management':
                             st.rerun()
 
     # VIEW CATALOG TAB
-    with tab3:
+    elif pm_tab == "View Catalog":
         with st.container(key='bento_catalog_card'):
             all_products = db.list_products(active_only=False)
             if not all_products:
