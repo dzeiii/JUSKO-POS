@@ -103,7 +103,6 @@ if 'global_toast' in st.session_state and st.session_state.global_toast:
         """, 
         unsafe_allow_html=True
     )
-    # Safely clear the data bucket completely behind the scenes
     st.session_state.global_toast = None
     
 with st.container(key='site_header'):
@@ -135,7 +134,7 @@ except Exception as e:
     safe_error(e); st.stop()
 
 # =========================================================================
-# 👑 ADMIN WORKSPACE MODULES
+# ADMIN WORKSPACE MODULES
 # =========================================================================
 if mode == 'Admin' and page == 'Dashboard':
     today = ph_today()
@@ -156,8 +155,6 @@ if mode == 'Admin' and page == 'Dashboard':
     d.metric('Low-stock alerts', len(low), delta='Needs attention' if low else 'Stock looks good', delta_color='inverse' if low else 'normal')
     e.metric('High-stock alerts', len(high), delta='Overstocked' if high else 'Stock looks good', delta_color='inverse' if high else 'normal', help='Products at or above their high-stock threshold.')
 
-
-    # ROW 2: 3-Column Bento Grid (50% | 25% | 25%)
     col_chart, col_recent, col_stock = st.columns([2, 1, 1], gap="small")
 
     with col_chart:
@@ -200,7 +197,6 @@ if mode == 'Admin' and page == 'Dashboard':
             else:
                 st.info('Completed sales will appear here.')
 
-
     with col_stock:
         with st.container(key='bento_stock_card'):
             st.markdown('**Stock watch**')
@@ -234,9 +230,9 @@ elif mode == 'Admin' and page == 'Product Management':
     )
     if not pm_tab:
         pm_tab = "Add product"
-
+    
+    # ADD PRODUCT
     if pm_tab == "Add product":
-        # Put Product Classification label & radio pills inline on a single compact row
         cls_lbl, cls_radio = st.columns([0.85, 3.5], vertical_alignment='center', gap='small')
         with cls_lbl:
             st.markdown('#### Product Classification')
@@ -247,8 +243,7 @@ elif mode == 'Admin' and page == 'Product Management':
                 horizontal=True,
                 label_visibility='collapsed'
             )
-
-        # Dynamically pull pre-saved category lists
+            
         try:
             db_products = db.list_products(active_only=False)
             drink_keywords = ['milktea', 'milkshake', 'shake', 'lemonade', 'slushie', 'slush', 'coffee', 'float', 'frappe', 'drink', 'beverage', 'juice', 'tea', 'brew', 'gulp']
@@ -272,7 +267,6 @@ elif mode == 'Admin' and page == 'Product Management':
             try: return float(raw_text.replace('₱', '').strip())
             except ValueError: return 0.0
 
-        # AUTOMATIC PRODUCT FORM RESET
         if "clear_product_form" not in st.session_state:
             st.session_state.clear_product_form = False
 
@@ -305,7 +299,6 @@ elif mode == 'Admin' and page == 'Product Management':
                 raise ValueError(f"The price for {size_label} must be greater than ₱0.00.")
             return parsed_value
 
-        # --- BALANCED 2-COLUMN BENTO CARDS ---
         add_left, add_right = st.columns([1, 1.15], gap="medium")
 
         with add_left:
@@ -346,7 +339,6 @@ elif mode == 'Admin' and page == 'Product Management':
                         price16_input = st.text_input('16 oz (₱) *', placeholder='0.00', key='drink_val_16_text_final').strip() if use16 else ""
                         price16 = parse_and_format_price(price16_input) if use16 else 0.00
 
-                    # Inline header + "+ Add size" button on the same row to save vertical space
                     cs_hdr, cs_btn = st.columns([2, 1], vertical_alignment='center', gap='small')
                     with cs_hdr:
                         st.markdown("**Custom Sizing (Optional)**")
@@ -359,7 +351,6 @@ elif mode == 'Admin' and page == 'Product Management':
                         st.session_state.custom_sizes_count = 1
 
                     custom_size_inputs_list = []
-                    # Internal fixed-height scroll container (height=92) so adding 3+ sizes NEVER scrolls the page
                     with st.container(height=92, border=False):
                         for i in range(st.session_state.custom_sizes_count):
                             c_size_col, c_price_col = st.columns([1.4, 1], gap="small")
@@ -538,7 +529,7 @@ elif mode == 'Admin' and page == 'Product Management':
                 except Exception as e:
                     safe_error(e)
 
-    # EDIT / DELETE TAB (2-Column Bento Layout + Collapsible Danger Zone)
+    # EDIT / DELETE TAB 
     elif pm_tab == "Edit / Delete":
         all_products = db.list_products(active_only=False)
         if not all_products:
@@ -561,7 +552,6 @@ elif mode == 'Admin' and page == 'Product Management':
                     for d in ['milkshake', 'float', 'milktea', 'drink', 'coffee', 'juice', 'beverage', 'tea', 'gulp', 'fruit tea']
                 )
                 edit_left, edit_right = st.columns([1, 1.15], gap="medium")
-                # LEFT CARD: Product Details & Threshold
                 with edit_left:
                     with st.container(key='bento_edit_left'):
                         st.markdown("**1. Product Details**")
@@ -580,7 +570,6 @@ elif mode == 'Admin' and page == 'Product Management':
                         with high_col:
                             new_high_threshold = st.number_input('High-stock alert', min_value=0, max_value=1000000, value=int(p.get('high_stock_threshold', 50)), step=1, key=f"edit_high_thresh_{p['id']}")
 
-                        # Save Button & Danger Zone moved inside Left Card
                         save_changes = st.button('Save All Product Details', type='primary', use_container_width=True, key=f"unified_save_btn_{p['id']}")
                         
                         with st.expander("Danger Zone (Permanent Delete)"):
@@ -605,7 +594,6 @@ elif mode == 'Admin' and page == 'Product Management':
                                 except Exception as e:
                                     safe_error(e)
 
-                # RIGHT CARD: Pricing & Sizes
                 with edit_right:
                     with st.container(key='bento_edit_right'):
                         st.markdown("**2. Pricing & Sizing**")
@@ -723,7 +711,6 @@ elif mode == 'Admin' and page == 'Product Management':
             if not all_products:
                 st.info("No products found in the catalog.")
             else:
-                # Single clean filter toolbar row (no extra subheader or divider)
                 f_search, f_cat, f_sort = st.columns([2, 1.2, 1.2], gap="small")
                 with f_search:
                     search_q = st.text_input(
@@ -732,7 +719,6 @@ elif mode == 'Admin' and page == 'Product Management':
                         key='cat_search_input',
                         label_visibility='collapsed'
                     ).strip()
-
 
                 categories = sorted(list({
                     p['category'].partition(" | Custom:")[0].strip()
@@ -766,8 +752,6 @@ elif mode == 'Admin' and page == 'Product Management':
                     clean_cat = p['category'].partition(" | Custom:")[0].strip() if p.get('category') else ""
                     if selected_cat != 'All Categories' and clean_cat != selected_cat:
                         continue
-
-                    # Format multi-size prices cleanly without truncation
                     sizes = db.get_product_sizes(p['id'])
                     if sizes:
                         custom_lbls = [lbl.strip() for lbl in p['category'].partition(" | Custom:")[2].split(",")] if " | Custom:" in p['category'] else []
@@ -874,7 +858,6 @@ elif mode == 'Admin' and page == 'Sales History':
     if not filtered_tx:
         st.info('No sales recorded in this date range.')
     else:
-        # ROW 2: 2-Column Master-Detail Bento Grid (Left: Sales Transactions | Right: Inspect Receipt)
         left_tx, right_detail = st.columns([1, 1.15], gap='medium')
 
         with left_tx:
@@ -974,7 +957,6 @@ elif mode == 'Admin' and page == 'Sales History':
 
 elif mode == 'Admin' and page == 'Activity History':
     with st.container(key='bento_activity_card'):
-        # Single clean top row: Title | Mode Filter | Search | Circular Download Icon
         hdr_c, mode_c, search_c, dl_c = st.columns((1.1, 0.9, 1.8, 0.3), vertical_alignment='center', gap='small')
         with hdr_c:
             st.markdown('##### Activity History')
@@ -997,7 +979,6 @@ elif mode == 'Admin' and page == 'Activity History':
         filtered_logs = []
         for row in logs:
             r = dict(row)
-            # Automatically find whichever column holds the role/mode ('Admin', 'Cashier', 'Inventory Manager')
             r_mode = next(
                 (
                     str(v) for k, v in r.items()
@@ -1021,8 +1002,6 @@ elif mode == 'Admin' and page == 'Activity History':
                 'Action': r_action,
                 'Details': r_details
             })
-
-
         with dl_c:
             with st.container(key='bento_sales_dl'):
                 if filtered_logs:
@@ -1099,8 +1078,6 @@ elif mode == 'Cashier' and page == 'New Sale':
         st.session_state.cart = []
 
     all_products = [dict(p) for p in db.list_products(active_only=True)]
-
-    # Standard Drink Sinkers / Add-ons (₱10.00 each)
     SINKER_OPTIONS = {
         "Pearls (₱10)": 1000,
         "Nata de Coco (₱10)": 1000,
@@ -1108,13 +1085,7 @@ elif mode == 'Cashier' and page == 'New Sale':
         "Cream Cheese (₱15)": 1500,
         "Oreo Crumbles (₱15)": 1500,
     }
-
-    # 2-COLUMN BENTO POS WORKSPACE (Left: Available Products | Right: Shopping Cart & Checkout)
     pos_left, pos_right = st.columns((1.35, 1), gap='medium')
-
-    # =========================================================
-    # LEFT BENTO CARD: AVAILABLE PRODUCTS + SINKERS / CUSTOMIZE
-    # =========================================================
     with pos_left:
         with st.container(key='bento_pos_menu', border=True):
             hdr_m, cat_m, search_m = st.columns((1.05, 1.45, 1.3), vertical_alignment='center', gap='small')
@@ -1165,7 +1136,6 @@ elif mode == 'Cashier' and page == 'New Sale':
                     or (cat_filter == "Combos" and str(p.get('code', '')).upper().startswith("CMB-"))
                 ]
 
-            # Fixed-height internal scroll container (height=365) so page NEVER scrolls
             with st.container(height=365, border=False):
                 if not visible_products:
                     st.info("No matching products found.")
@@ -1206,7 +1176,6 @@ elif mode == 'Cashier' and page == 'New Sale':
                                         )
                                     sz_id, base_unit_cents = size_options[chosen_sz_lbl]
 
-                                    # Compact Customize Popover for Sinkers & Ice/Sugar Note
                                     with st.popover("Customize (Sinkers)", use_container_width=True):
                                         picked_sinkers = st.multiselect(
                                             "Add Sinkers / Toppings",
@@ -1297,10 +1266,6 @@ elif mode == 'Cashier' and page == 'New Sale':
                                                     'quantity': 1
                                                 })
                                             st.rerun()
-
-    # =========================================================
-    # RIGHT BENTO CARD: COMPACT SHOPPING CART & CHECKOUT
-    # =========================================================
     with pos_right:
         with st.container(key='bento_pos_cart', border=True):
             c_hdr, c_clr = st.columns((2, 1), vertical_alignment='center', gap='small')
@@ -1346,7 +1311,6 @@ elif mode == 'Cashier' and page == 'New Sale':
                                 st.session_state.cart.pop(idx)
                                 st.rerun()
 
-            # Compact 3-Column Customer, Priority & Cashier Strip
             in1, in2, in3 = st.columns((1.3, 1.0, 1.0), gap='small')
             with in1:
                 if st.session_state.pop("clear_pos_cust_name", False):
@@ -1364,8 +1328,6 @@ elif mode == 'Cashier' and page == 'New Sale':
                 cashier_name = st.text_input("Cashier", value="Cashier", key="pos_cashier_name")
 
             total_cents = sum(int(i['unit_price_cents']) * int(i['quantity']) for i in st.session_state.cart)
-
-            # Total Bar + Confirm Sale Button pinned cleanly inside the card
             tot_c, btn_c = st.columns((1.1, 1.3), vertical_alignment='center', gap='small')
             with tot_c:
                 st.markdown(
@@ -1393,8 +1355,6 @@ elif mode == 'Cashier' and page == 'New Sale':
                 else:
                     try:
                         c_label = cashier_name.strip() or "Cashier"
-
-                        # Build exact item payload expected by db.checkout()
                         checkout_payload = []
                         for item in st.session_state.cart:
                             qty = int(item['quantity'])
@@ -1446,10 +1406,6 @@ elif mode == 'Cashier' and page == 'Pickup Queue Priority':
     pending_orders = db.list_orders(pending_only=True)
 
     q_left, q_right = st.columns((1, 1.45), gap='medium')
-
-    # =========================================================
-    # LEFT BENTO CARD: NEXT PRIORITY ORDER TO SERVE
-    # =========================================================
     with q_left:
         with st.container(key='bento_queue_next', border=True):
             st.markdown("##### Next Priority Order")
@@ -1486,10 +1442,6 @@ elif mode == 'Cashier' and page == 'Pickup Queue Priority':
                         st.warning(str(e))
             else:
                 st.info("All caught up! No pending orders in the pickup queue.")
-
-    # =========================================================
-    # RIGHT BENTO CARD: ACTIVE PENDING PICKUP QUEUE
-    # =========================================================
     with q_right:
         with st.container(key='bento_queue_list', border=True):
             hdr_q, cnt_q = st.columns((2.5, 1), vertical_alignment='center')
@@ -1532,7 +1484,6 @@ elif mode == 'Cashier' and page == 'Pickup Queue Priority':
                 st.info("No pending pickup orders right now.")
 
 elif mode == 'Cashier' and page == 'Recent Receipts':
-    # Single compact top toolbar: Heading | Search Receipts
     hdr_c, search_c = st.columns((1.2, 2.2), vertical_alignment='center', gap='small')
     with hdr_c:
         st.markdown("##### Recent Shift Receipts")
@@ -1545,13 +1496,9 @@ elif mode == 'Cashier' and page == 'Recent Receipts':
         ).strip().lower()
 
     left_sales, right_receipt = st.columns((1.35, 1), gap='medium')
-
-    # =========================================================
-    # LEFT BENTO CARD: RECENT SHIFT RECEIPT CARDS (2-COLUMN GRID)
-    # =========================================================
     with left_sales:
         with st.container(key='bento_cashier_sales', border=True):
-            tx_list = db.transaction_history()[:40]  # Fast lookup of most recent 40 shift receipts
+            tx_list = db.transaction_history()[:40] 
             matched_txs = []
             for tx in tx_list:
                 tx_id = int(tx['id'])
@@ -1579,7 +1526,6 @@ elif mode == 'Cashier' and page == 'Recent Receipts':
             if not matched_txs:
                 st.info("No shift receipts match your search.")
             else:
-                # Fixed-height internal scroll container (height=360) so page NEVER scrolls
                 with st.container(height=360, border=False):
                     cols_cards = st.columns(2, gap='small')
                     for idx, (tx, dt_str, tot_str, items_summary) in enumerate(matched_txs):
@@ -1597,16 +1543,11 @@ elif mode == 'Cashier' and page == 'Recent Receipts':
                                 """,
                                 unsafe_allow_html=True
                             )
-
-    # =========================================================
-    # RIGHT BENTO CARD: LAST CHECKOUT & QUICK RECEIPT INSPECTOR
-    # =========================================================
     with right_receipt:
         with st.container(key='bento_cashier_receipt', border=True):
             st.markdown("**Receipt Details & Counter Lookup**")
 
             if matched_txs:
-                # Default to most recent receipt (or filtered match) for instant counter verification
                 receipt_options = {
                     f"Sale #{int(tx['id'])} — {tot_str} ({dt_str[5:]})": tx
                     for tx, dt_str, tot_str, _ in matched_txs
@@ -1665,7 +1606,6 @@ elif mode == 'Cashier' and page == 'Recent Receipts':
 # =========================================================================
 elif mode == 'Inventory Manager' and page == 'Stock History':
     with st.container(key='bento_stock_history_card', border=True):
-        # Single clean top row: Title | Movement Type Filter | Search | Circular CSV Download
         hdr_c, act_c, search_c, dl_c = st.columns((1.1, 1.0, 1.7, 0.3), vertical_alignment='center', gap='small')
         with hdr_c:
             st.markdown('##### Stock Movement History')
@@ -1752,8 +1692,6 @@ elif mode == 'Inventory Manager' and page == 'Stock History':
 
 elif mode == 'Inventory Manager' and page == 'Dashboard':
     all_products = [dict(p) for p in db.list_products(active_only=True)]
-
-    # Compute KPI counts matching your existing Stock Urgency Indicators
     total_skus = len(all_products)
     out_of_stock = [p for p in all_products if int(p.get('stock', 0)) <= 0]
     low_stock = [
@@ -1765,8 +1703,6 @@ elif mode == 'Inventory Manager' and page == 'Dashboard':
         if int(p.get('high_stock_threshold', 50)) > 0
         and int(p.get('stock', 0)) >= int(p.get('high_stock_threshold', 50))
     ]
-
-    # ROW 1: Retained Stock Urgency Indicators (with equal-height delta alignment)
     st.markdown("##### Stock Urgency Indicators")
     k1, k2, k3, k4 = st.columns(4, gap='small')
     with k1:
@@ -1801,7 +1737,6 @@ elif mode == 'Inventory Manager' and page == 'Dashboard':
     if not all_products:
         st.info("No active products in catalog. Add products under Admin -> Product Management first.")
     else:
-        # ROW 2: 2-Column Bento Grid (Left: Live Stock Levels | Right: Quick Stock Adjustment)
         inv_left, inv_right = st.columns((1.35, 1), gap='medium')
 
         with inv_left:
