@@ -4,7 +4,7 @@
 
 ---
 
-## ✨ Key Features
+## Key Features
 
 * **Role-Based Workspaces:** Instant switching between **Admin**, **Cashier**, and **Inventory Manager** views.
 * **Custom Drink & Food Ordering:** Supports multiple cup sizes (`8 oz`, `12 oz`, `16 oz`, plus custom sizes), add-on sinkers/toppings (`Pearls`, `Nata de Coco`, `Coffee Jelly`, `Cream Cheese`, `Oreo Crumbles`), and special preparation notes.
@@ -15,7 +15,7 @@
 
 ---
 
-## 🛠️ Data Structures & Algorithms Used
+##  Data Structures & Algorithms Used
 
 | Module | Data Structure / Algorithm | Purpose | Time Complexity |
 | :--- | :--- | :--- | :--- |
@@ -25,7 +25,7 @@
 
 ---
 
-## 🚀 Installation & How to Run Locally
+##  Installation & How to Run Locally
 
 ### 1. Prerequisites
 * **Python 3.10+** installed on your system.
@@ -45,11 +45,11 @@ Once started, open the local URL shown in your terminal (usually `http://localho
 
 ---
 
-## 📖 How to Use the App
+##  How to Use the App
 
 Use the **WORKSPACE** selector in the top navigation bar to switch between the three user roles:
 
-### 1. 👑 Admin Workspace
+### 1. Admin Workspace
 * **Dashboard:** View today's total revenue, completed sales count, active products, 7-day sales revenue bar chart, recent transactions, and low/high stock alerts.
 * **Product Management:**
   * **Add product:** Select a classification (`Foods (Grubs)`, `Drinks (Gulps)`, or `Others (Combo/Meal Plan)`), enter the product name, category, stock alert thresholds, and pricing (single price for foods/combos, or multi-size + custom size pricing for drinks). Product codes are generated automatically.
@@ -58,7 +58,7 @@ Use the **WORKSPACE** selector in the top navigation bar to switch between the t
 * **Sales History:** Filter transactions by date range, inspect itemized receipts, and download sales reports as a `.csv` file.
 * **Activity History:** Audit all actions performed across Admin, Cashier, and Inventory Manager workspaces and export logs to `.csv`.
 
-### 2. 🧾 Cashier Workspace
+### 2. Cashier Workspace
 * **Dashboard:** Monitor shift revenue, receipt count, active kitchen queue load, and recent shift receipts.
 * **New Sale:**
   1. Filter products by **All**, **Foods**, **Drinks**, or **Combos**, or search by exact product code.
@@ -68,7 +68,7 @@ Use the **WORKSPACE** selector in the top navigation bar to switch between the t
 * **Pickup Queue Priority:** View the **Next Priority Order** at the top of the queue and click **Mark Next Order Completed** once served.
 * **Recent Receipts:** Search past shift receipts by Sale `#`, item name, or cashier and inspect itemized receipt details.
 
-### 3. 📦 Inventory Manager Workspace
+### 3. Inventory Manager Workspace
 * **Dashboard:**
   * Monitor **Stock Urgency Indicators** (`Active Items`, `Out of Stock`, `Low-Stock Warning`, `High-Stock Warning`).
   * Filter **Live Stock Levels** by status or search by exact product code.
@@ -77,7 +77,7 @@ Use the **WORKSPACE** selector in the top navigation bar to switch between the t
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```text
 gulps_grubs_pos/
@@ -92,5 +92,5 @@ gulps_grubs_pos/
 
 ---
 
-## ⚠️ Note
+## Note
 The top **Workspace** bar is a demo role switcher intended for demonstration and operational testing; it does not enforce password authentication.
