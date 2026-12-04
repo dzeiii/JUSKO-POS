@@ -10,30 +10,34 @@
 * **Custom Drink & Food Ordering:** Supports multiple cup sizes (`8 oz`, `12 oz`, `16 oz`, plus custom sizes), add-on sinkers/toppings (`Pearls`, `Nata de Coco`, `Coffee Jelly`, `Cream Cheese`, `Oreo Crumbles`), and special preparation notes.
 * **Automated Product Code Generation:** Assigns structured prefixes automatically (`GRB-` for Foods, `GLP-` for Drinks, `CMB-` for Combos).
 * **Priority Pickup Queue:** Ranks pending customer orders by urgency (`1 - Urgent`, `2 - High`, `3 - Normal`) using a **Min-Heap**.
-* **Fast Product Lookup:** Uses **Binary Search in an AVL Tree** (\(O(\log n)\)) for instant exact-code product retrieval.
+* **Fast Product Lookup:** Uses **Binary Search in an AVL Tree** (`O(log n)`) for instant exact-code product retrieval.
 * **Audit & CSV Reporting:** Built-in Sales History, Activity History, and Stock Movement logs with one-click CSV export.
 
 ---
 
-##  Data Structures & Algorithms Used
+## Data Structures & Algorithms Used
 
 | Module | Data Structure / Algorithm | Purpose | Time Complexity |
 | :--- | :--- | :--- | :--- |
-| **Product Catalog Lookup** | **AVL Tree (Binary Search)** | Instant product lookup by exact product code (`GLP-1001`, `GRB-1001`) without re-sorting on catalog updates. | \(O(\log n)\) |
-| **Pickup Order Queue** | **Min-Heap (Priority Queue)** | Always surfaces the highest-priority pending order (`1 - Urgent` first, FIFO within equal priority). | \(O(\log n)\) push/pop, O(1) peek |
-| **Shopping Cart** | **Linked List / Dynamic List** | Manages active line items, quantities, sizes, and custom add-ons prior to checkout. | O(n) traversal |
+| **Product Catalog Lookup** | **AVL Tree (Binary Search)** | Instant product lookup by exact product code (`GLP-1001`, `GRB-1001`) without re-sorting on catalog updates. | `O(log n)` |
+| **Pickup Order Queue** | **Min-Heap (Priority Queue)** | Always surfaces the highest-priority pending order (`1 - Urgent` first, FIFO within equal priority). | `O(log n)` push/pop, `O(1)` peek |
+| **Shopping Cart** | **Linked List / Dynamic List** | Manages active line items, quantities, sizes, and custom add-ons prior to checkout. | `O(n)` traversal |
 
 ---
 
-##  Installation & How to Run Locally
+## Installation & How to Run Locally
 
 ### 1. Prerequisites
 * **Python 3.10+** installed on your system.
 
 ### 2. Install Dependencies
-Open a terminal in the project folder and install the required packages:
+Open a terminal in the project folder (`gulps_grubs_pos/`) and install the required packages:
 ```bash
 pip install streamlit pandas
+```
+*(Or using a requirements file / Windows Python module flag:)*
+```bash
+python -m pip install -r requirements.txt
 ```
 
 ### 3. Run the Application
@@ -41,11 +45,13 @@ Launch the Streamlit web app:
 ```bash
 streamlit run app.py
 ```
+*(Note: On Windows / VS Code PowerShell, if `streamlit` is not recognized in PATH, run `python -m streamlit run app.py` instead.)*
+
 Once started, open the local URL shown in your terminal (usually `http://localhost:8501`) in your web browser.
 
 ---
 
-##  How to Use the App
+## How to Use the App
 
 Use the **WORKSPACE** selector in the top navigation bar to switch between the three user roles:
 
@@ -84,6 +90,7 @@ gulps_grubs_pos/
 ├── app.py                  # Main Streamlit POS interface & workspace routing
 ├── database.py             # SQLite database initialization, queries, & transactions
 ├── data_structures.py      # AVLTree, MinHeap, HeapEntry, and LinkedListCart implementations
+├── requirements.txt        # Python package dependencies
 ├── style.css               # Custom UI styling and layout rules
 ├── brand_logo.jpg          # Store logo asset
 ├── templates/              # HTML header/banner fragments
