@@ -249,7 +249,7 @@ elif mode == 'Admin' and page == 'Product Management':
             for p in db_products:
                 if not p['category']: continue
                 _, _, custom_part = p['category'].partition(" | Custom:")
-                clean_cat = p['category'].partition(" | Custom:").strip()
+                clean_cat = p['category'].partition(" | Custom:")[0].strip()
                 clean_cat_lower = clean_cat.lower()
                 if any(dk in clean_cat_lower for dk in drink_keywords): drink_cats.add(clean_cat)
                 elif any(ck in clean_cat_lower for ck in ['combo', 'promo', 'bundle']): combo_cats.add(clean_cat)
@@ -1214,7 +1214,7 @@ elif mode == 'Cashier' and page == 'New Sale':
 
                                     sinkers_extra_cents = sum(SINKER_OPTIONS[s] for s in picked_sinkers)
                                     final_unit_cents = base_unit_cents + sinkers_extra_cents
-                                    custom_parts = [s.split(" (") for s in picked_sinkers]
+                                    custom_parts = [s.split(" (")[0] for s in picked_sinkers]
                                     if drink_note:
                                         custom_parts.append(drink_note)
                                     custom_summary = ", ".join(custom_parts)
